@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use GuzzleHttp\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,28 +50,25 @@ class AuthController extends Controller
     }
 
     public function redirectToGoogle()
-{
-    return Socialite::driver('google')->redirect();
+    {
+        return Socialite::driver('google')->redirect();
 
+    }
 
-}
-
-
-public function handleGoogleCallback()
-{
-  $googleUser = Socialite::driver('google')
-                               ->SetHttpClient(new Client(['verify'=>false]))
-                               ->stateless()
-                               ->user();
-    $email_user =$googleUser->email;
-    dd($email_user);
-
-
+    public function handleGoogleCallback()
+    {
+        $googleUser = Socialite::driver('google')
+            ->SetHttpClient(new Client(['verify' => false]))
+            ->stateless()
+            ->user();
+        $email_user = $googleUser->email;
+        //dd($email_user);
 
         // - Cek Apakah email ada
-        $user = user::where('email',$email_user)->first();
+        $user = User::where('email', $email_user)->first();
         // - jika ada -> redirect dashbaord
-        if($user){
+        if ($user) {
+            Auth::login($user);
             return redirect()->intended(route('dashboard.index'));
             //    $request->session()->regenerate();
             session(['last_login' => now()]);
@@ -79,17 +77,11 @@ public function handleGoogleCallback()
         // - jika tidak -> redirect ke halman login + info errornya
         else {
             return redirect()->route('auth.login')
-            ->withErrors('Email'.$email_user. 'tidak dikenali');
+                ->withErrors('Email' . $email_user . 'tidak dikenali');
         }
 
-    /** Kode untuk autentikasi dan redirect */
+        /** Kode untuk autentikasi dan redirect */
+
+    }
 
 }
-
-}
-
-
-
-
-
-
